@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HSC Science Study Tracker | Desktop Edition</title>
+  <link rel="icon" type="image/x-icon" href="app-icon.ico">
+  <link rel="icon" type="image/png" sizes="256x256" href="icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0077B6">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="selection:bg-[#0077B6] selection:text-white antialiased flex flex-col h-screen overflow-hidden">
+
+  <!-- Print-Only Header (visible only when printing via window.print() or Ctrl+P) -->
+  <div class="hidden print-header p-4">
+    <div class="flex items-center justify-between border-b-2 border-black pb-2 mb-3">
+      <div>
+        <h1 class="text-xl font-bold uppercase tracking-wider">HSC Science Study Tracker</h1>
+        <p class="text-xs">Comprehensive 6-Stage Revision Matrix Checklist</p>
+      </div>
+      <div class="text-right text-xs">
+        <p><strong>Name:</strong> ______________________</p>
+        <p><strong>Batch:</strong> ______________________</p>
+        <p><strong>Date:</strong> ______________________</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Windows Desktop Top Titlebar / Control Strip -->
+  <div class="bg-[var(--surface-cyan)] border-b border-[var(--border-cyan)] px-4 py-2.5 flex items-center justify-between select-none no-print z-30">
+    <div class="flex items-center gap-3">
+      <!-- App Brand & Title -->
+      <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#023E8A] to-[#0077B6] flex items-center justify-center text-white font-black text-sm shadow-sm border border-white/40">
+        🔬
+      </div>
+      <div>
+        <span class="font-extrabold text-xs text-[var(--text-dark-blue)] tracking-tight">HSC Science Study Tracker</span>
+        <span class="text-[10px] text-[var(--accent-ocean)] font-bold ml-1.5 px-2 py-0.5 rounded-full bg-[var(--pill-bg)] border border-[var(--border-cyan)]">Desktop Pro v3.0</span>
+      </div>
+    </div>
+
+    <!-- Active Timer Indicator Pill + Theme Switcher -->
+    <div class="flex items-center gap-3">
+      <!-- Live Timer Pill -->
+      <button onclick="switchAppView('view-timer')" id="header-timer-pill" class="hidden px-3 py-1 rounded-xl text-xs font-extrabold bg-amber-500/15 text-amber-600 border border-amber-400/30 flex items-center gap-1.5 hover:bg-amber-500/25 transition">
+        <span>⏱️</span> <span class="font-mono">25:00</span>
+      </button>
+
+      <!-- Target Exam Countdown Indicator -->
+      <span id="meta-countdown-text" class="text-xs font-bold text-[var(--text-dark-blue)] bg-[var(--card-bg)] px-3 py-1 rounded-xl border border-[var(--border-cyan)] hidden sm:inline-block">
+        Set your exam date
+      </span>
+
+      <!-- Install Desktop App Button -->
+      <button id="pwa-install-btn" onclick="installPWA()" class="px-3 py-1 rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-xs flex items-center gap-1.5" title="Install to Desktop">
+        <span>📲 Install App</span>
+      </button>
+
+      <!-- Big Clock Trigger Button -->
+      <button onclick="BigClock.open()" class="px-3 py-1 rounded-xl font-bold text-xs bg-[var(--white)] text-[var(--text-dark-blue)] border border-[var(--border-cyan)] hover:bg-[var(--sky-light)] transition shadow-xs flex items-center gap-1.5" title="Open Fullscreen Glass Clock (Shortcut: B)">
+        <span>🕰️ Big Clock</span>
+      </button>
+
+      <!-- Day / Night Mode Toggle -->
+      <button onclick="toggleTheme()" class="theme-toggle-btn px-3 py-1 rounded-xl font-bold text-xs bg-[var(--white)] text-[var(--text-dark-blue)] border border-[var(--border-cyan)] hover:bg-[var(--sky-light)] transition shadow-xs flex items-center gap-1.5">
+        <span>☀️ Day Mode</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Desktop Body: Sidebar Navigation + Content Area -->
+  <div class="flex flex-1 overflow-hidden">
+
+    <!-- Left Desktop Sidebar -->
+    <aside class="w-64 bg-[var(--sidebar-bg)] border-r border-[var(--border-cyan)] p-4 flex flex-col justify-between flex-shrink-0 select-none no-print overflow-y-auto">
+      <div class="space-y-6">
+
+        <!-- Student Mini Profile Card -->
+        <div class="bg-[var(--card-bg)] p-3.5 rounded-2xl border border-[var(--border-cyan)] shadow-xs flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#023E8A] to-[#0077B6] text-white flex items-center justify-center font-black text-base shadow-sm">
+            🎓
+          </div>
+          <div class="overflow-hidden">
+            <h4 id="sidebar-student-name" class="font-bold text-xs text-[var(--text-dark-blue)] truncate">HSC Aspirant</h4>
+            <p id="sidebar-student-roll" class="text-[11px] text-[var(--accent-ocean)] font-semibold truncate">Target: Board Exam</p>
+          </div>
+        </div>
+
+        <!-- Navigation Menu -->
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-[var(--accent-ocean)] px-2 block mb-2">Workspaces</span>
+          <nav class="space-y-1.5 text-xs font-bold">
+            <button onclick="switchAppView('view-master')" id="nav-btn-master" class="w-full text-left px-3.5 py-2.5 rounded-xl transition flex items-center justify-between nav-item-active text-[var(--text-dark-blue)]">
+              <span class="flex items-center gap-2.5">
+                <span class="text-base">📚</span> Master Syllabus
+              </span>
+              <span class="text-[10px] bg-white/20 px-2 py-0.5 rounded-md font-mono">151</span>
+            </button>
+
+            <button onclick="switchAppView('view-custom')" id="nav-btn-custom" class="w-full text-left px-3.5 py-2.5 rounded-xl transition flex items-center justify-between text-[var(--text-dark-blue)] hover:bg-[var(--sky-light)]/50">
+              <span class="flex items-center gap-2.5">
+                <span class="text-base">🎯</span> Targeted Trackers
+              </span>
+              <span class="text-[10px] bg-[#0077B6] text-white px-2 py-0.5 rounded-full font-extrabold">NEW</span>
+            </button>
+
+            <button onclick="switchAppView('view-timer')" id="nav-btn-timer" class="w-full text-left px-3.5 py-2.5 rounded-xl transition flex items-center justify-between text-[var(--text-dark-blue)] hover:bg-[var(--sky-light)]/50">
+              <span class="flex items-center gap-2.5">
+                <span class="text-base">⏱️</span> Focus Zone & Timer
+              </span>
+              <span class="text-[10px] bg-emerald-500/20 text-emerald-600 px-2 py-0.5 rounded-full font-extrabold">ZEN</span>
+            </button>
+
+            <button onclick="BigClock.open()" id="nav-btn-clock" class="w-full text-left px-3.5 py-2.5 rounded-xl transition flex items-center justify-between text-[var(--text-dark-blue)] hover:bg-[var(--sky-light)]/50" title="Open Fullscreen Glass Clock (Shortcut: B)">
+              <span class="flex items-center gap-2.5">
+                <span class="text-base">🕰️</span> Big Clock
+              </span>
+              <span class="text-[10px] bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-2 py-0.5 rounded-full font-extrabold shadow-xs">GLASS</span>
+            </button>
+
+            <button onclick="switchAppView('view-analytics')" id="nav-btn-analytics" class="w-full text-left px-3.5 py-2.5 rounded-xl transition flex items-center justify-between text-[var(--text-dark-blue)] hover:bg-[var(--sky-light)]/50">
+              <span class="flex items-center gap-2.5">
+                <span class="text-base">📊</span> Focus Analytics
+              </span>
+              <span class="text-[10px] text-[var(--accent-ocean)] font-mono">Log</span>
+            </button>
+
+            <button onclick="switchAppView('view-settings')" id="nav-btn-settings" class="w-full text-left px-3.5 py-2.5 rounded-xl transition flex items-center justify-between text-[var(--text-dark-blue)] hover:bg-[var(--sky-light)]/50">
+              <span class="flex items-center gap-2.5">
+                <span class="text-base">⚙️</span> Syllabus & Backups
+              </span>
+            </button>
+          </nav>
+        </div>
+      </div>
+
+      <!-- Sidebar Progress Status Footer -->
+      <div class="bg-[var(--card-bg)] border border-[var(--border-cyan)] p-3 rounded-2xl text-xs space-y-1.5 shadow-xs">
+        <div class="flex items-center justify-between text-[11px] font-bold text-[var(--text-dark-blue)]">
+          <span>Overall Revision</span>
+          <span id="sidebar-overall-pct" class="font-extrabold text-[var(--accent-ocean)]">0%</span>
+        </div>
+        <div class="w-full bg-[var(--pill-bg)] h-2 rounded-full overflow-hidden">
+          <div id="sidebar-overall-progress" class="bg-[var(--accent-ocean)] h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <span id="sidebar-overall-counts" class="text-[10px] text-[var(--accent-ocean)] block text-right font-mono font-bold">0 / 906 milestones</span>
+      </div>
+    </aside>
+
+    <!-- Main Dynamic Content Viewport -->
+    <main class="flex-1 overflow-y-auto p-4 md:p-6 space-y-6">
+
+      <!-- ================= VIEW 1: MASTER SYLLABUS ================= -->
+      <section id="view-master" class="space-y-6">
+
+        <!-- Top Dashboard Metrics Row -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 no-print">
+          <!-- Overall Progress Meter -->
+          <div class="bg-[var(--card-bg)] border border-[var(--border-cyan)] rounded-3xl p-5 flex items-center gap-5 shadow-sm hover:shadow-md transition">
+            <div class="relative w-20 h-20 flex-shrink-0 flex items-center justify-center">
+              <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                <path class="text-[var(--pill-bg)]" stroke-width="4" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                <path id="stat-ring-path" class="text-[#0077B6] transition-all duration-700" stroke-dasharray="0, 100" stroke-width="4" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+              </svg>
+              <div class="absolute text-center">
+                <span id="stat-overall-pct" class="text-lg font-black text-[var(--text-dark-blue)]">0%</span>
+              </div>
+            </div>
+            <div>
+              <span class="text-[11px] uppercase font-bold text-[var(--accent-ocean)] tracking-wider">Total Progress</span>
+              <h3 class="text-xl font-black text-[var(--text-dark-blue)] mt-0.5"><span id="stat-overall-counts">0 / 906</span></h3>
+              <p class="text-xs text-[var(--accent-ocean)] font-semibold mt-0.5">✓ 100% Offline Synced</p>
+            </div>
+          </div>
+
+          <!-- Targeted Trackers Quick Card -->
+          <div class="bg-[var(--card-bg)] border border-[var(--border-cyan)] rounded-3xl p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] uppercase font-bold text-[var(--accent-ocean)] tracking-wider">Targeted Trackers</span>
+              <span class="text-base">🎯</span>
+            </div>
+            <p class="text-xs text-[var(--text-dark-blue)]/80 font-medium my-1">Pick specific chapters across all subjects and revise with an isolated checklist.</p>
+            <button onclick="switchAppView('view-custom')" class="w-full py-2 px-3 rounded-2xl bg-[#0077B6] hover:bg-[#023E8A] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition shadow-sm">
+              <span>🎯</span> Open Custom Trackers
+            </button>
+          </div>
+
+          <!-- Focus Timer Quick Card -->
+          <div class="bg-[var(--card-bg)] border border-[var(--border-cyan)] rounded-3xl p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] uppercase font-bold text-[var(--accent-ocean)] tracking-wider">Focus Zone</span>
+              <span class="text-base">⏱️</span>
+            </div>
+            <p class="text-xs text-[var(--text-dark-blue)]/80 font-medium my-1">Stay focused with customizable timers, chapter tagging, and ambient sounds.</p>
+            <button onclick="switchAppView('view-timer')" class="w-full py-2 px-3 rounded-2xl bg-[var(--sky-light)] hover:bg-[var(--surface-cyan)] text-[var(--text-dark-blue)] font-bold text-xs flex items-center justify-center gap-1.5 transition border border-[var(--border-cyan)]">
+              <span>▶</span> Start Focus Timer
+            </button>
+          </div>
+
+          <!-- Print & Syllabus Controls -->
+          <div class="bg-[var(--card-bg)] border border-[var(--border-cyan)] rounded-3xl p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] uppercase font-bold text-[var(--accent-ocean)] tracking-wider">Quick Actions</span>
+              <span class="text-xs font-bold text-[var(--accent-ocean)]">Desktop</span>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="openCustomSyllabusModal('chapter')" class="flex-1 py-2 rounded-2xl bg-[var(--sky-light)] hover:bg-[var(--surface-cyan)] text-[var(--text-dark-blue)] font-bold text-xs flex items-center justify-center gap-1.5 transition border border-[var(--border-cyan)]">
+                ➕ Syllabus
+              </button>
+              <button onclick="window.print()" class="flex-1 py-2 rounded-2xl bg-[var(--sky-light)] hover:bg-[var(--surface-cyan)] text-[var(--text-dark-blue)] font-bold text-xs flex items-center justify-center gap-1.5 transition border border-[var(--border-cyan)]">
+                🖨️ Print
+              </button>
+            </div>
+            <div class="flex items-center justify-between pt-1 border-t border-[var(--subtle-divide)]">
+              <span class="text-[11px] text-[var(--accent-ocean)] font-semibold">Sound Chimes</span>
+              <button onclick="toggleSound(!state.config.soundEnabled)" id="sound-toggle-btn" class="text-xs font-bold text-[var(--accent-ocean)] hover:underline">🔊 Enabled</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6 Checkpoints Distribution Bar -->
+        <div class="no-print space-y-2">
+          <div class="flex items-center justify-between text-xs font-bold text-[var(--text-dark-blue)]">
+            <span>6 Revision Milestones Breakdown</span>
+            <span class="text-[var(--accent-ocean)]">6 Milestones per Chapter</span>
+          </div>
+          <div id="stage-pills-container" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <!-- Rendered by app.js -->
+          </div>
+        </div>
+
+        <!-- Subject Switcher Tabs -->
+        <div id="subject-tabs-list" class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none no-print">
+          <!-- Rendered dynamically by app.js -->
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-[var(--card-bg)] p-3.5 rounded-3xl border border-[var(--border-cyan)] shadow-xs no-print">
+          <div class="relative w-full sm:w-80">
+            <svg class="w-4 h-4 text-[var(--accent-ocean)] absolute left-3.5 top-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            <input id="search-input" oninput="handleSearchInput(this.value)" type="text" placeholder="Search chapters (e.g. ভেক্টর, গতিবিদ্যা, Unit 1)..." class="w-full bg-[var(--input-bg)] border border-[var(--border-cyan)] rounded-2xl pl-10 pr-4 py-2 text-xs font-medium text-[var(--text-dark-blue)] placeholder-[var(--accent-ocean)]/60 focus:outline-none focus:border-[#0077B6]" />
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto overflow-x-auto">
+            <button data-paper="all" onclick="setPaperFilter('all')" class="paper-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0077B6] text-white shadow-xs transition">All Papers</button>
+            <button data-paper="1" onclick="setPaperFilter('1')" class="paper-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[var(--card-bg)] text-[var(--text-dark-blue)] hover:bg-[var(--sky-light)] border border-[var(--border-cyan)] transition">১ম পত্র</button>
+            <button data-paper="2" onclick="setPaperFilter('2')" class="paper-filter-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[var(--card-bg)] text-[var(--text-dark-blue)] hover:bg-[var(--sky-light)] border border-[var(--border-cyan)] transition">২য় পত্র</button>
+            <select id="status-filter-select" onchange="setStatusFilter(this.value)" class="bg-[var(--input-bg)] border border-[var(--border-cyan)] text-[var(--text-dark-blue)] font-bold text-xs rounded-xl px-3 py-2 focus:outline-none">
+              <option value="all">Status: All</option>
+              <option value="pending">Pending</option>
+              <option value="inprogress">In Progress</option>
+              <option value="completed">100% Done</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Master Revision Matrix Table Container -->
+        <div id="matrix-table-container">
+          <!-- Rendered dynamically by app.js -->
+        </div>
+
+      </section>
+
+      <!-- ================= VIEW 2: TARGETED REVISION TRACKER ================= -->
+      <section id="view-custom" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[var(--border-cyan)]">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-xl font-extrabold text-[var(--text-dark-blue)]">Targeted Revision Trackers</h2>
+              <span class="bg-[#0077B6] text-white font-extrabold text-xs px-2.5 py-0.5 rounded-full shadow-xs">Custom Lists</span>
+            </div>
+            <p class="text-xs text-[var(--accent-ocean)] font-medium mt-0.5">Select chapters across any subjects to create separate, focused revision playlists.</p>
+          </div>
+          <button onclick="CustomTracker.openCreateModal()" class="px-4 py-2.5 bg-gradient-to-r from-[#023E8A] to-[#0077B6] text-white font-extrabold text-xs rounded-2xl shadow-md hover:opacity-95 transition flex items-center gap-2">
+            <span>➕</span> Create New Revision Playlist
+          </button>
+        </div>
+
+        <!-- Playlist Selector Tabs -->
+        <div id="custom-playlist-tabs-container" class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
+          <!-- Rendered dynamically by custom-tracker.js -->
+        </div>
+
+        <!-- Active Playlist View Area -->
+        <div id="active-playlist-view-container">
+          <!-- Rendered dynamically by custom-tracker.js -->
+        </div>
+      </section>
+
+      <!-- ================= VIEW 3: FOCUS ZONE & TIMER ================= -->
+      <section id="view-timer" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[var(--border-cyan)]">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-xl font-extrabold text-[var(--text-dark-blue)]">Focus Zone & Custom Timer</h2>
+              <span class="bg-emerald-500/15 text-emerald-600 font-extrabold text-xs px-2.5 py-0.5 rounded-full border border-emerald-400/30">Focus Engine</span>
+            </div>
+            <p class="text-xs text-[var(--accent-ocean)] font-medium mt-0.5">Set a custom study timer, tag the chapter you're learning, and study with calming ambient sound.</p>
+          </div>
+          <button onclick="StudyTimer.toggleZenMode(true)" class="px-4 py-2 bg-[var(--text-dark-blue)] text-[var(--bg-pale)] font-extrabold text-xs rounded-2xl hover:opacity-90 transition flex items-center gap-2 shadow-sm">
+            <span>🖥️</span> Open Zen Fullscreen Mode
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+          <!-- Left Clock & Action Panel -->
+          <div class="lg:col-span-2 bg-[var(--card-bg)] border-2 border-[var(--border-cyan)] rounded-3xl p-8 flex flex-col items-center justify-center text-center shadow-lg relative">
+            
+            <!-- Linked Chapter Picker -->
+            <div class="w-full max-w-md mb-6">
+              <label class="block text-[11px] font-extrabold text-[var(--accent-ocean)] uppercase tracking-wider mb-1.5">
+                Target Chapter for This Session
+              </label>
+              <select id="timer-chapter-select" onchange="StudyTimer.setStudyingChapter(this.value)" class="w-full bg-[var(--input-bg)] border border-[var(--border-cyan)] font-bold text-xs rounded-2xl p-3 text-[var(--text-dark-blue)] focus:outline-none focus:border-[#0077B6]">
+                <option value="">🎯 General / Free-form Study</option>
+              </select>
+            </div>
+
+            <!-- Big Circular Countdown Clock -->
+            <div class="relative w-64 h-64 flex items-center justify-center my-3">
+              <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="44" stroke="currentColor" class="text-[var(--pill-bg)]" stroke-width="5" fill="transparent" />
+                <circle id="timer-svg-circle" cx="50" cy="50" r="44" stroke="currentColor" class="text-[#0077B6] transition-all duration-700" stroke-width="5" stroke-linecap="round" fill="transparent" stroke-dasharray="276" stroke-dashoffset="0" />
+              </svg>
+              <div class="absolute text-center">
+                <div id="timer-clock-display" class="text-5xl font-black tracking-tight text-[var(--text-dark-blue)] font-mono">25:00</div>
+                <span id="timer-active-chapter-label" class="text-xs font-extrabold text-[var(--accent-ocean)] mt-1.5 block max-w-[180px] truncate">General Focus Study</span>
+              </div>
+            </div>
+
+            <!-- Controls: Play, Pause, Reset -->
+            <div class="flex items-center gap-3 mt-4">
+              <button onclick="StudyTimer.startTimer()" id="btn-timer-toggle" class="px-8 py-3.5 bg-[#0077B6] hover:bg-[#023E8A] text-white font-black text-sm rounded-2xl shadow-lg shadow-[#0077B6]/30 transition flex items-center gap-2">
+                <span>▶</span> <span>Start Focus</span>
+              </button>
+              <button onclick="StudyTimer.pauseTimer()" class="px-5 py-3.5 bg-[var(--sky-light)] hover:bg-[var(--surface-cyan)] text-[var(--text-dark-blue)] font-bold text-sm rounded-2xl transition border border-[var(--border-cyan)]">
+                ⏸ Pause
+              </button>
+              <button onclick="StudyTimer.resetTimer()" class="px-5 py-3.5 bg-[var(--sky-light)] hover:bg-[var(--surface-cyan)] text-[var(--text-dark-blue)] font-bold text-sm rounded-2xl transition border border-[var(--border-cyan)]">
+                ↺ Reset
+              </button>
+            </div>
+
+            <p class="text-[11px] text-[var(--accent-ocean)] mt-4 font-semibold">
+              Tip: Press <kbd class="px-2 py-0.5 rounded bg-[var(--pill-bg)] border border-[var(--border-cyan)] font-mono text-[10px]">Space</kbd> anytime to start or pause.
+            </p>
+          </div>
+
+          <!-- Right Timer Settings Panel -->
+          <div class="space-y-4">
+            <!-- Preset Buttons & Custom Input -->
+            <div class="bg-[var(--card-bg)] border border-[var(--border-cyan)] rounded-3xl p-5 space-y-3.5 shadow-sm">
+              <h3 class="font-extrabold text-xs text-[var(--text-dark-blue)] uppercase tracking-wider">Focus Presets & Custom Time</h3>
+              <div class="grid grid-cols-2 gap-2 text-xs font-bold">
+                <button data-mins="25" onclick="StudyTimer.setTimerDuration(25, 'pomodoro')" class="timer-preset-btn p-2.5 rounded-xl bg-[#0077B6] text-white shadow-xs transition">25m Pomodoro</button>
+                <button data-mins="50" onclick="StudyTimer.setTimerDuration(50, 'deep')" class="timer-preset-btn p-2.5 rounded-xl bg-[var(--card-bg)] text-[var(--text-dark-blue)] border border-[var(--border-cyan)] hover:bg-[var(--sky-light)] transition">50m Deep Dive</button>
+                <button data-mins="15" onclick="StudyTimer.setTimerDuration(15, 'drill')" class="timer-preset-btn p-2.5 rounded-xl bg-[var(--card-bg)] text-[var(--text-dark-blue)] border border-[var(--border-cyan)] hover:bg-[var(--sky-light)] transition">15m Quick Drill</button>
+                <button data-mins="5" onclick="StudyTimer.setTimerDuration(5, 'break')" class="timer-preset-btn p-2.5 rounded-xl bg-[var(--card-bg)] text-[var(--text-dark-blue)] border border-[var(--border-cyan)] hover:bg-[var(--sky-light)] transition">5m Short Break</button>
+              </div>
+
+              <!-- Custom Time Input -->
+              <div class="pt-3 border-t border-[var(--subtle-divide)]">
+                <label class="block text-[11px] font-bold text-[var(--text-dark-blue)] mb-1.5">Set Custom Minutes</label>
+                <div class="flex gap-2">
+                  <input id="input-custom-mins" type="number" min="1" max="180" value="35" class="w-full bg-[var(--input-bg)] border border-[var(--border-cyan)] text-[var(--text-dark-blue)] font-bold text-xs rounded-xl p-2.5 text-center focus:outline-none" />
+                  <button onclick="StudyTimer.setTimerDuration(document.getElementById('input-custom-mins').value, 'custom')" class="px-4 py-2 bg-[#0077B6] hover:bg-[#023E8A] text-white font-bold text-xs rounded-xl shadow-xs transition">
+                    Apply
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Ambient Sound Generator -->
+            <div class="bg-[var(--card-bg)] border border-[var(--border-cyan)] rounded-3xl p-5 space-y-3 shadow-sm">
+              <h3 class="font-extrabold text-xs text-[var(--text-dark-blue)] uppercase tracking-wider">🎧 Offline Ambient Sounds</h3>
+              <p class="text-[11px] text-[var(--accent-ocean)] font-medium">100% offline audio synthesis. Blocks distractions and enhances concentration.</p>
+              <div class="space-y-2 text-xs font-semibold">
+                <label class="flex items-center justify-between p-2.5 rounded-xl bg-[var(--input-bg)] border border-[var(--border-cyan)] cursor-pointer hover:bg-[var(--sky-light)]/40 transition">
+                  <span class="flex items-center gap-2">🌧️ Gentle Rain</span>
+                  <input type="radio" name="ambient-radio" onchange="StudyTimer.setAmbient('rain')" class="text-[#0077B6]" />
+                </label>
+                <label class="flex items-center justify-between p-2.5 rounded-xl bg-[var(--input-bg)] border border-[var(--border-cyan)] cursor-pointer hover:bg-[var(--sky-light)]/40 transition">
+                  <span class="flex items-center gap-2">🌊 White Noise</span>
+                  <input type="radio" name="ambient-radio" onchange="StudyTimer.setAmbient('whitenoise')" class="text-[#0077B6]" />
+                </label>
+                <label class="flex items-center justify-between p-2.5 rounded-xl bg-[var(--input-bg)] border border-[var(--border-cyan)] cursor-pointer hover:bg-[var(--sky-light)]/40 transition">
+                  <span class="flex items-center gap-2">🧘 Alpha Drone (Calm)</span>
+                  <input type="radio" name="ambient-radio" onchange="StudyTimer.setAmbient('drone')" class="text-[#0077B6]" />
+                </label>
+                <label class="flex items-center justify-between p-2.5 rounded-xl bg-[var(--input-bg)] border border-[var(--border-cyan)] cursor-pointer hover:bg-[var(--sky-light)]/40 transition">
+                  <span class="flex items-center gap-2">🔇 Mute Ambient</span>
+                  <input type="radio" name="ambient-radio" checked onchange="StudyTimer.setAmbient('none')" class="text-[#0077B6]" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ================= VIEW 4: FOCUS ANALYTICS & LOG ================= -->
+      <section id="view-analytics" class="hidden space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[var(--border-cyan)]">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-xl font-extrabold text-[var(--text-dark-blue)]">Focus Sessions & Progress Analytics</h2>
+              <span class="bg-[#0077B6] text-white font-extrabold text-xs px-2.5 py-0.5 rounded-full">Productivity Records</span>
+            </div>
+            <p class="text-xs text-[var(--accent-ocean)] font-medium mt-0.5">Track your study time, completed sessions, and chapters revised during focus sessions.</p>
+          </div>
+          <button onclick="StudyTimer.exportSessionsCSV()" class="px-4 py-2 bg-[var(--card-bg)] hover:bg-[var(--sky-light)] text-[var(--text-dark-blue)] font-bold text-xs rounded-xl border border-[var(--border-cyan)] transition flex items-center gap-1.5 shadow-xs">
+            <span>📥</span> Export Sessions (CSV)
+          </button>
+        </div>
+
+        <!-- 4 Metric Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-[var(--card-bg)] border border-[var(--border-cyan)] rounded-3xl p-5 shadow-xs">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[var(--accent-ocean)] block">Sessions Today</span>
+            <div id="stat-today-sessions" class="text-2xl font-black text-[var(--text-dark-blue)] mt-1">0 Sessions</div>
+            <span id="stat-today-minutes" class="text-xs text-[var(--accent-ocean)] font-bold mt-0.5 block">0 mins today</span>
+          </div>
+
+          <div class="bg-[var(--card-bg)] border border-[var(--border-cyan)] rounded-3xl p-5 shadow-xs">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[var(--accent-ocean)] block">Total Focus Hours</span>
+            <div id="stat-total-focus-hours" class="text-2xl font-black text-[var(--text-dark-blue)] mt-1">0.0 hrs</div>
+            <span id="stat-all-sessions-count" class="text-xs text-[var(--accent-ocean)] font-bold mt-0.5 block">0 Total Sessions</span>
+          </div>
+
+          <div class="bg-[var(--card-bg)] border border-[var(--border-cyan)] rounded-3xl p-5 shadow-xs">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[var(--accent-ocean)] block">Study Consistency</span>
+            <div id="stat-streak-days" class="text-2xl font-black text-[var(--text-dark-blue)] mt-1">🔥 0 Days Active</div>
+            <span class="text-xs text-[var(--accent-ocean)] font-bold mt-0.5 block">Keep your streak alive</span>
+          </div>
+
+          <div class="bg-[var(--card-bg)] border border-[var(--border-cyan)] rounded-3xl p-5 shadow-xs">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[var(--accent-ocean)] block">Master Velocity</span>
+            <div class="text-2xl font-black text-[var(--text-dark-blue)] mt-1">✓ Synced</div>
+            <span class="text-xs text-[var(--accent-ocean)] font-bold mt-0.5 block">Local Storage Secure</span>
+          </div>
+        </div>
+
+        <!-- Session History Log Table -->
+        <div class="bg-[var(--card-bg)] rounded-3xl overflow-hidden shadow-xl border-2 border-[var(--border-cyan)]">
+          <div class="bg-[var(--surface-cyan)] px-6 py-4 border-b border-[var(--border-cyan)] flex items-center justify-between">
+            <h3 class="font-extrabold text-sm text-[var(--text-dark-blue)]">Recent Focus Sessions Log</h3>
+            <span class="text-xs text-[var(--accent-ocean)] font-semibold">Auto-saved on session finish</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-[var(--table-head-bg)] border-b border-[var(--border-cyan)]/60 text-[11px] uppercase tracking-wider text-[var(--text-dark-blue)] font-extrabold">
+                <tr>
+                  <th class="py-3 px-4">Date & Time</th>
+                  <th class="py-3 px-4">Topic / Chapter Studied</th>
+                  <th class="py-3 px-4">Duration</th>
+                  <th class="py-3 px-4">Session Mode</th>
+                  <th class="py-3 px-4 text-center">Status</th>
+                </tr>
+              </thead>
+              <tbody id="session-history-tbody" class="divide-y divide-[var(--subtle-divide)]">
+                <!-- Populated dynamically by timer.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= VIEW 5: SYLLABUS & SETTINGS ================= -->
+      <section id="view-settings" class="hidden space-y-6">
+        <div class="pb-4 border-b border-[var(--border-cyan)]">
+          <h2 class="text-xl font-extrabold text-[var(--text-dark-blue)]">Custom Syllabus, Profile & Offline Backups</h2>
+          <p class="text-xs text-[var(--accent-ocean)] font-medium mt-0.5">Customize your student profile, add custom subjects or chapters, and create JSON backups.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+          <!-- Student Profile Configuration -->
+          <div class="bg-[var(--card-bg)] border border-[var(--border-cyan)] rounded-3xl p-6 space-y-4 shadow-sm">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-[var(--surface-cyan)] flex items-center justify-center font-bold text-lg">
+                👤
+              </div>
+              <div>
+                <h3 class="font-extrabold text-sm text-[var(--text-dark-blue)]">Student Profile</h3>
+                <p class="text-xs text-[var(--accent-ocean)]">Personal details displayed on headers & printouts</p>
+              </div>
+            </div>
+
+            <div class="space-y-3 text-xs">
+              <div>
+                <label class="block font-bold text-[var(--text-dark-blue)] mb-1">Student Full Name</label>
+                <input id="settings-student-name" type="text" placeholder="e.g. Md. Walid Hasan" class="w-full bg-[var(--input-bg)] border border-[var(--border-cyan)] rounded-xl p-2.5 font-bold text-[var(--text-dark-blue)] focus:outline-none focus:border-[#0077B6]" />
+              </div>
+              <div>
+                <label class="block font-bold text-[var(--text-dark-blue)] mb-1">Batch / Roll / Registration</label>
+                <input id="settings-student-roll" type="text" placeholder="e.g. HSC '26 • Dhaka Board" class="w-full bg-[var(--input-bg)] border border-[var(--border-cyan)] rounded-xl p-2.5 font-bold text-[var(--text-dark-blue)] focus:outline-none focus:border-[#0077B6]" />
+              </div>
+              <div>
+                <label class="block font-bold text-[var(--text-dark-blue)] mb-1">Target Exam Date</label>
+                <input id="settings-target-date" type="date" class="w-full bg-[var(--input-bg)] border border-[var(--border-cyan)] rounded-xl p-2.5 font-bold text-[var(--text-dark-blue)] focus:outline-none focus:border-[#0077B6]" />
+              </div>
+            </div>
+          </div>
+
+          <!-- JSON Backup & Restore -->
+          <div class="bg-[var(--card-bg)] border border-[var(--border-cyan)] rounded-3xl p-6 space-y-4 shadow-sm">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-[var(--surface-cyan)] flex items-center justify-center font-bold text-lg">
+                💾
+              </div>
+              <div>
+                <h3 class="font-extrabold text-sm text-[var(--text-dark-blue)]">Data Backup & Restore</h3>
+                <p class="text-xs text-[var(--accent-ocean)]">All progress, custom playlists & timer sessions</p>
+              </div>
+            </div>
+
+            <p class="text-xs text-[var(--text-dark-blue)]/80 leading-relaxed">
+              Your study data is saved securely on your computer's local storage. Download a JSON backup file to keep a permanent copy or transfer your progress to another device.
+            </p>
+
+            <div class="flex gap-3 pt-2">
+              <button onclick="exportJsonBackup()" class="flex-1 py-3 bg-[#0077B6] hover:bg-[#023E8A] text-white font-extrabold text-xs rounded-2xl shadow-md transition flex items-center justify-center gap-2">
+                <span>📥</span> Download JSON Backup
+              </button>
+              <label class="flex-1 py-3 bg-[var(--sky-light)] hover:bg-[var(--surface-cyan)] text-[var(--text-dark-blue)] font-extrabold text-xs rounded-2xl border border-[var(--border-cyan)] transition flex items-center justify-center gap-2 cursor-pointer shadow-xs">
+                <span>📤</span> Upload Backup
+                <input type="file" accept=".json" onchange="importJsonBackup(this)" class="hidden" />
+              </label>
+            </div>
+
+            <div class="pt-2 text-center">
+              <button onclick="resetAllData()" class="text-xs text-red-500 hover:text-red-700 font-bold underline">
+                Reset All Progress to 0%
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Custom Syllabus & Tasks Engine Box -->
+        <div class="bg-[var(--card-bg)] border border-[var(--border-cyan)] rounded-3xl p-6 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl bg-[var(--surface-cyan)] flex items-center justify-center font-bold text-lg">
+                📚
+              </div>
+              <div>
+                <h3 class="font-extrabold text-sm text-[var(--text-dark-blue)]">Custom Syllabus Engine</h3>
+                <p class="text-xs text-[var(--accent-ocean)]">Add custom subjects or new chapters to any subject</p>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="openCustomSyllabusModal('chapter')" class="px-3.5 py-2 rounded-xl bg-[#0077B6] text-white font-bold text-xs shadow-xs hover:bg-[#023E8A] transition">
+                ➕ Add Chapter
+              </button>
+              <button onclick="openCustomSyllabusModal('subject')" class="px-3.5 py-2 rounded-xl bg-[var(--sky-light)] text-[var(--text-dark-blue)] font-bold text-xs border border-[var(--border-cyan)] hover:bg-[var(--surface-cyan)] transition">
+                📘 New Subject
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ================= MODAL 1: CHAPTER SELECTOR FOR TARGETED TRACKER ================= -->
+  <div id="custom-tracker-modal" class="hidden fixed inset-0 bg-[var(--modal-backdrop)] backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-[var(--modal-bg)] border-2 border-[var(--border-cyan)] rounded-3xl max-w-2xl w-full p-6 shadow-2xl relative space-y-4 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-[var(--subtle-divide)] flex-shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-[var(--surface-cyan)] text-[var(--text-dark-blue)] flex items-center justify-center font-black text-lg">
+            🎯
+          </div>
+          <div>
+            <h3 id="playlist-modal-header-title" class="font-extrabold text-[var(--text-dark-blue)] text-base">Create Targeted Revision Tracker</h3>
+            <p class="text-xs text-[var(--accent-ocean)] font-medium">Select chapters across all subjects to revise in a dedicated checklist</p>
+          </div>
+        </div>
+        <button onclick="CustomTracker.closePlaylistModal()" class="text-[var(--accent-ocean)] hover:text-[var(--text-dark-blue)] text-xl font-bold">✕</button>
+      </div>
+
+      <!-- Playlist Name & Description -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-shrink-0 text-xs">
+        <div class="sm:col-span-2">
+          <label class="block font-bold text-[var(--text-dark-blue)] mb-1">Tracker Name</label>
+          <input id="playlist-modal-name" type="text" placeholder="e.g. 🔥 Final 10-Day Exam Sprint" class="w-full bg-[var(--input-bg)] border border-[var(--border-cyan)] text-[var(--text-dark-blue)] font-bold rounded-xl p-2.5 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block font-bold text-[var(--text-dark-blue)] mb-1">Emoji Icon</label>
+          <input id="playlist-modal-icon" type="text" value="🎯" class="w-full bg-[var(--input-bg)] border border-[var(--border-cyan)] text-[var(--text-dark-blue)] font-bold rounded-xl p-2.5 text-center focus:outline-none" />
+        </div>
+        <div class="sm:col-span-3">
+          <label class="block font-bold text-[var(--text-dark-blue)] mb-1">Description (Optional)</label>
+          <input id="playlist-modal-desc" type="text" placeholder="e.g. High-yield topics across Physics, Chem & Higher Math" class="w-full bg-[var(--input-bg)] border border-[var(--border-cyan)] text-[var(--text-dark-blue)] font-medium rounded-xl p-2 focus:outline-none" />
+        </div>
+      </div>
+
+      <!-- Chapter Search & Filter Bar -->
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--subtle-divide)] flex-shrink-0 text-xs">
+        <input oninput="CustomTracker.setModalSearchQuery(this.value)" type="text" placeholder="Search chapters..." class="flex-1 bg-[var(--input-bg)] border border-[var(--border-cyan)] text-[var(--text-dark-blue)] font-bold rounded-xl px-3 py-2 focus:outline-none" />
+        <select id="playlist-modal-subject-filter" onchange="CustomTracker.setModalSubjectFilter(this.value)" class="bg-[var(--input-bg)] border border-[var(--border-cyan)] text-[var(--text-dark-blue)] font-bold rounded-xl px-3 py-2 focus:outline-none">
+          <!-- Populated dynamically -->
+        </select>
+        <button type="button" onclick="CustomTracker.selectAllCurrentFilter()" class="px-3 py-2 bg-[var(--sky-light)] hover:bg-[var(--surface-cyan)] text-[var(--text-dark-blue)] font-bold rounded-xl border border-[var(--border-cyan)] whitespace-nowrap">
+          Select All
+        </button>
+        <button type="button" onclick="CustomTracker.clearAllModalSelection()" class="px-3 py-2 bg-slate-200/60 hover:bg-slate-300 text-slate-700 font-bold rounded-xl whitespace-nowrap">
+          Clear
+        </button>
+      </div>
+
+      <!-- Scrollable Chapter Checkboxes List -->
+      <div id="playlist-modal-chapter-list" class="flex-1 overflow-y-auto pr-1 space-y-2 border border-[var(--border-cyan)] rounded-2xl p-3 bg-[var(--input-bg)]/40">
+        <!-- Rendered dynamically by custom-tracker.js -->
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="flex items-center justify-between pt-3 border-t border-[var(--subtle-divide)] flex-shrink-0">
+        <span id="playlist-modal-selected-count" class="text-xs font-black text-[var(--accent-ocean)]">0 chapters selected</span>
+        <div class="flex gap-2">
+          <button onclick="CustomTracker.closePlaylistModal()" class="px-4 py-2 bg-[var(--sky-light)] hover:bg-[var(--surface-cyan)] text-[var(--text-dark-blue)] font-bold text-xs rounded-xl transition">
+            Cancel
+          </button>
+          <button onclick="CustomTracker.savePlaylistModal()" class="px-6 py-2 bg-[#0077B6] hover:bg-[#023E8A] text-white font-extrabold text-xs rounded-xl shadow-md transition">
+            Save Revision Tracker
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 2: CUSTOM SYLLABUS & TASKS ================= -->
+  <div id="custom-syllabus-modal" class="hidden fixed inset-0 bg-[var(--modal-backdrop)] backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-[var(--modal-bg)] border-2 border-[var(--border-cyan)] rounded-3xl max-w-lg w-full p-6 shadow-2xl relative space-y-5">
+      <div class="flex items-center justify-between pb-3 border-b border-[var(--subtle-divide)]">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-[var(--surface-cyan)] text-[var(--text-dark-blue)] flex items-center justify-center font-black text-lg">
+            📚
+          </div>
+          <div>
+            <h3 class="font-extrabold text-[var(--text-dark-blue)] text-base">Custom Syllabus & Tasks</h3>
+            <p class="text-xs text-[var(--accent-ocean)] font-medium">Add personal subjects, chapters, and custom milestones</p>
+          </div>
+        </div>
+        <button onclick="closeCustomSyllabusModal()" class="text-[var(--accent-ocean)] hover:text-[var(--text-dark-blue)] text-xl font-bold">✕</button>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="flex items-center gap-2 border-b border-[var(--subtle-divide)] pb-3">
+        <button data-tab="chapter" onclick="switchCustomModalTab('chapter')" class="custom-modal-tab-btn px-3 py-1.5 font-bold text-xs rounded-xl bg-[#0077B6] text-white">
+          ➕ Add Chapter
+        </button>
+        <button data-tab="subject" onclick="switchCustomModalTab('subject')" class="custom-modal-tab-btn px-3 py-1.5 font-bold text-xs rounded-xl bg-[var(--sky-light)] text-[var(--text-dark-blue)]">
+          📘 New Subject
+        </button>
+        <button data-tab="manage" onclick="switchCustomModalTab('manage')" class="custom-modal-tab-btn px-3 py-1.5 font-bold text-xs rounded-xl bg-[var(--sky-light)] text-[var(--text-dark-blue)]">
+          ⚙️ Manage
+        </button>
+      </div>
+
+      <!-- Tab 1: Add Chapter -->
+      <div id="custom-tab-chapter" class="space-y-3.5 text-xs">
+        <div>
+          <label class="block font-bold text-[var(--text-dark-blue)] mb-1">Target Subject</label>
+          <select id="custom-chapter-subject-select" onchange="handleSubjectChangeInModal(this.value)" class="w-full bg-[var(--input-bg)] border border-[var(--border-cyan)] text-[var(--text-dark-blue)] font-bold rounded-xl p-2.5 focus:outline-none">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-[var(--text-dark-blue)] mb-1">Target Section / Paper</label>
+          <select id="custom-chapter-section-select" class="w-full bg-[var(--input-bg)] border border-[var(--border-cyan)] text-[var(--text-dark-blue)] font-bold rounded-xl p-2.5 focus:outline-none">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-[var(--text-dark-blue)] mb-1">Chapter / Task Title (Bangla / Primary)</label>
+          <input id="custom-chapter-title-bn" type="text" placeholder="e.g. কোয়ান্টাম বলবিদ্যা বা রিভিশন টেস্ট ৩" class="w-full bg-[var(--input-bg)] border border-[var(--border-cyan)] text-[var(--text-dark-blue)] font-semibold rounded-xl p-2.5 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block font-bold text-[var(--text-dark-blue)] mb-1">English Title / Subtitle (Optional)</label>
+          <input id="custom-chapter-title-en" type="text" placeholder="e.g. Quantum Mechanics & Modern Physics" class="w-full bg-[var(--input-bg)] border border-[var(--border-cyan)] text-[var(--text-dark-blue)] font-semibold rounded-xl p-2.5 focus:outline-none" />
+        </div>
+        <button onclick="submitAddCustomChapter()" class="w-full py-2.5 bg-[#0077B6] hover:bg-[#023E8A] text-white font-bold rounded-xl shadow-md transition">
+          Add Chapter to Syllabus
+        </button>
+      </div>
+
+      <!-- Tab 2: Create Subject -->
+      <div id="custom-tab-subject" class="hidden space-y-3.5 text-xs">
+        <div>
+          <label class="block font-bold text-[var(--text-dark-blue)] mb-1">Subject Name (Bangla / Primary)</label>
+          <input id="custom-subject-name-bn" type="text" placeholder="e.g. পরিসংখ্যান বা মেডিকেল সাধারণ জ্ঞান" class="w-full bg-[var(--input-bg)] border border-[var(--border-cyan)] text-[var(--text-dark-blue)] font-semibold rounded-xl p-2.5 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block font-bold text-[var(--text-dark-blue)] mb-1">English Name</label>
+          <input id="custom-subject-name-en" type="text" placeholder="e.g. Statistics / General Knowledge" class="w-full bg-[var(--input-bg)] border border-[var(--border-cyan)] text-[var(--text-dark-blue)] font-semibold rounded-xl p-2.5 focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-[var(--text-dark-blue)] mb-1">Emoji Icon</label>
+            <input id="custom-subject-icon" type="text" value="📊" class="w-full bg-[var(--input-bg)] border border-[var(--border-cyan)] text-[var(--text-dark-blue)] font-bold rounded-xl p-2.5 text-center focus:outline-none text-base" />
+          </div>
+          <div>
+            <label class="block font-bold text-[var(--text-dark-blue)] mb-1">Paper Layout</label>
+            <select id="custom-subject-papers" class="w-full bg-[var(--input-bg)] border border-[var(--border-cyan)] text-[var(--text-dark-blue)] font-bold rounded-xl p-2.5 focus:outline-none">
+              <option value="single">Single Paper (General)</option>
+              <option value="two">1st & 2nd Paper</option>
+            </select>
+          </div>
+        </div>
+        <button onclick="submitAddCustomSubject()" class="w-full py-2.5 bg-[#0077B6] hover:bg-[#023E8A] text-white font-bold rounded-xl shadow-md transition">
+          Create Subject
+        </button>
+      </div>
+
+      <!-- Tab 3: Manage Custom Items -->
+      <div id="custom-tab-manage" class="hidden space-y-3 text-xs">
+        <p class="text-[var(--accent-ocean)] font-medium">Manage and prune your custom subjects and chapters:</p>
+        <div id="manage-custom-items-list" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+          <!-- Rendered dynamically -->
+        </div>
+        <div class="pt-3 border-t border-[var(--subtle-divide)] flex justify-between items-center">
+          <span class="text-[11px] text-slate-500">Need a fresh start?</span>
+          <button onclick="resetToDefaultSyllabus()" class="px-3 py-1.5 rounded-xl bg-red-500/10 text-red-500 hover:bg-red-500/20 font-bold text-xs transition">
+            Restore Official Default Syllabus
+          </button>
+        </div>
+      </div>
+
+      <button onclick="closeCustomSyllabusModal()" class="w-full py-2 rounded-xl bg-[var(--sky-light)] hover:bg-[var(--surface-cyan)] text-[var(--text-dark-blue)] font-bold text-xs transition">
+        Done
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= OVERLAY 3: ZEN FULLSCREEN FOCUS MODE ================= -->
+  <div id="zen-focus-modal" class="hidden fixed inset-0 bg-slate-950/95 text-white z-50 flex flex-col items-center justify-between p-8 backdrop-blur-xl">
+    <div class="w-full flex items-center justify-between">
+      <div class="flex items-center gap-2 text-slate-400 text-xs font-bold">
+        <span>🧘</span> Zen Distraction-Free Focus Mode
+      </div>
+      <button onclick="StudyTimer.toggleZenMode(false)" class="px-4 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+        <span>✕</span> Exit Zen Mode (Esc)
+      </button>
+    </div>
+
+    <!-- Centered Zen Timer Clock -->
+    <div class="flex flex-col items-center justify-center text-center zen-pulsing">
+      <div class="relative w-80 h-80 flex items-center justify-center">
+        <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="44" stroke="#334155" stroke-width="3" fill="transparent" />
+          <circle id="zen-timer-circle" cx="50" cy="50" r="44" stroke="#38BDF8" stroke-width="3" stroke-linecap="round" fill="transparent" stroke-dasharray="276" stroke-dashoffset="0" />
+        </svg>
+        <div class="absolute text-center">
+          <div id="zen-timer-display" class="text-7xl font-black font-mono tracking-tighter text-white">25:00</div>
+          <span id="zen-active-chapter-label" class="text-xs font-bold text-sky-400 mt-2 block max-w-xs truncate">General Focus Study</span>
+        </div>
+      </div>
+      <p class="text-slate-400 text-xs max-w-sm mt-6 font-medium">
+        "Success is the sum of small efforts, repeated day in and day out."
+      </p>
+    </div>
+
+    <!-- Zen Bottom Controls -->
+    <div class="flex items-center gap-4">
+      <button onclick="StudyTimer.startTimer()" class="px-6 py-2.5 bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs rounded-xl transition">
+        ▶ Resume
+      </button>
+      <button onclick="StudyTimer.pauseTimer()" class="px-6 py-2.5 bg-white/10 hover:bg-white/20 text-white font-bold text-xs rounded-xl transition">
+        ⏸ Pause
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= BIG CLOCK: FULLSCREEN GLASSMORPHISM OVERLAY ================= -->
+  <div id="big-clock-overlay" class="hidden fixed inset-0 z-50 flex flex-col justify-between p-4 sm:p-8 md:p-12 select-none overflow-hidden theme-bg-ocean">
+
+    <!-- Ambient Glowing Orbs behind the Glass -->
+    <div id="bigclock-orb-1" class="absolute top-10 left-10 w-80 sm:w-96 h-80 sm:h-96 rounded-full blur-[110px] pointer-events-none opacity-40 ambient-orb-1" style="background: #0077B6;"></div>
+    <div id="bigclock-orb-2" class="absolute bottom-10 right-10 w-96 sm:w-[32rem] h-96 sm:h-[32rem] rounded-full blur-[120px] pointer-events-none opacity-35 ambient-orb-2" style="background: #00F5D4;"></div>
+    <div id="bigclock-orb-3" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 sm:w-80 h-72 sm:h-80 rounded-full blur-[90px] pointer-events-none opacity-30 ambient-orb-3" style="background: #023E8A;"></div>
+
+    <!-- Top Glass Navigation Bar -->
+    <div class="relative z-20 flex flex-wrap items-center justify-between gap-3 w-full max-w-6xl mx-auto">
+      
+      <!-- Left Brand & Mode Pill -->
+      <div class="flex items-center gap-3">
+        <div class="glass-pill px-3.5 py-1.5 flex items-center gap-2">
+          <span class="text-base">🔬</span>
+          <span class="font-extrabold text-xs tracking-wide text-white">Study Desk • Big Clock</span>
+        </div>
+        <button id="bigclock-btn-mode" onclick="BigClock.toggleMode()" class="glass-pill px-3.5 py-1.5 font-bold text-xs text-sky-200 hover:text-white transition flex items-center gap-1.5" title="Toggle between Realtime Clock & Focus Timer">
+          <span>🕰️ Wall Clock</span>
+        </button>
+      </div>
+
+      <!-- Right Controls: Theme, 12/24H, Seconds, Fullscreen, Close -->
+      <div class="flex items-center gap-2">
+        <button onclick="BigClock.cycleTheme()" class="glass-pill px-3.5 py-1.5 text-xs font-bold text-sky-200 hover:text-white transition flex items-center gap-1.5" title="Cycle Glass Background Theme">
+          <span>🎨</span> <span id="bigclock-theme-label">Oceanic Cyan</span>
+        </button>
+        <button id="bigclock-btn-format" onclick="BigClock.toggle1224()" class="glass-pill px-3 py-1.5 text-xs font-bold text-sky-200 hover:text-white transition" title="Toggle 12h / 24h Format">
+          12H
+        </button>
+        <button id="bigclock-btn-sec" onclick="BigClock.toggleSeconds()" class="glass-pill px-3 py-1.5 text-xs font-bold text-sky-200 hover:text-white transition" title="Toggle Seconds Display">
+          SEC ON
+        </button>
+        <button onclick="BigClock.toggleFullscreen()" class="glass-pill px-3 py-1.5 text-xs font-bold text-sky-200 hover:text-white transition hidden sm:inline-flex" title="Toggle True Fullscreen (Shortcut: F)">
+          ⛶ Fullscreen
+        </button>
+        <button onclick="BigClock.close()" class="glass-pill px-3.5 py-1.5 text-xs font-extrabold text-red-300 hover:text-white hover:bg-red-500/30 transition flex items-center gap-1" title="Close (Shortcut: Esc or B)">
+          <span>✕ Close</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Center Piece: Frosted Glass Clock Panel -->
+    <div class="relative z-20 glass-clock-panel p-6 sm:p-10 md:p-16 max-w-5xl w-full mx-auto my-auto flex flex-col items-center justify-center text-center">
+      
+      <!-- Top Badges inside Glass: Date & Target Exam Countdown -->
+      <div class="flex flex-wrap items-center justify-center gap-2.5 mb-8">
+        <div class="glass-pill px-4 py-1.5 text-xs font-bold text-sky-100 flex items-center gap-2">
+          <span>📅</span> <span id="bigclock-date">Monday, November 2, 2026</span>
+        </div>
+        <div class="glass-pill px-4 py-1.5 text-xs font-bold text-cyan-200 border border-cyan-400/30 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+          <span id="bigclock-exam-badge">HSC Science Prep</span>
+        </div>
+      </div>
+
+      <!-- Digits Display Row with Frosted Digit Cards -->
+      <div class="flex items-center justify-center gap-2 sm:gap-3 my-2">
+        <!-- Hours Card -->
+        <div class="glass-digit-card">
+          <span id="bigclock-hours" class="glass-digits text-6xl sm:text-8xl md:text-9xl">12</span>
+        </div>
+
+        <!-- Colon 1 -->
+        <span class="glass-colon text-5xl sm:text-7xl md:text-8xl select-none mx-0.5 sm:mx-1">:</span>
+
+        <!-- Minutes Card -->
+        <div class="glass-digit-card">
+          <span id="bigclock-minutes" class="glass-digits text-6xl sm:text-8xl md:text-9xl">00</span>
+        </div>
+
+        <!-- Colon 2 -->
+        <span id="bigclock-colon-2" class="glass-colon text-5xl sm:text-7xl md:text-8xl select-none mx-0.5 sm:mx-1">:</span>
+
+        <!-- Seconds Card -->
+        <div id="bigclock-seconds-container" class="glass-digit-card">
+          <span id="bigclock-seconds" class="glass-digits text-6xl sm:text-8xl md:text-9xl">00</span>
+        </div>
+
+        <!-- AM/PM Badge -->
+        <div class="ml-1 sm:ml-3 flex flex-col justify-center">
+          <span id="bigclock-ampm" class="glass-pill px-3 sm:px-4 py-2 font-mono font-black text-xs sm:text-sm text-sky-300">PM</span>
+        </div>
+      </div>
+
+      <!-- Subtitle / Active Topic / Quote -->
+      <p id="bigclock-subtext" class="text-xs sm:text-sm text-sky-200/80 font-medium mt-6 max-w-xl truncate tracking-wide">
+        "Focus is the superpower of modern learning."
+      </p>
+    </div>
+
+    <!-- Bottom Keyboard Shortcut Hint Strip -->
+    <div class="relative z-20 flex items-center justify-center gap-4 text-[11px] text-white/50 font-medium tracking-wider text-center">
+      <span>Press <kbd class="px-2 py-0.5 rounded-lg bg-white/10 text-white font-mono text-[10px]">B</kbd> to toggle</span>
+      <span>•</span>
+      <span class="hidden sm:inline">Press <kbd class="px-2 py-0.5 rounded-lg bg-white/10 text-white font-mono text-[10px]">F</kbd> for Fullscreen</span>
+      <span class="hidden sm:inline">•</span>
+      <span>Press <kbd class="px-2 py-0.5 rounded-lg bg-white/10 text-white font-mono text-[10px]">Esc</kbd> to Exit</span>
+    </div>
+
+  </div>
+
+  <!-- Toast Notification Box -->
+  <div id="toast"></div>
+
+  <!-- Scripts Loaded Sequentially -->
+  <script src="data.js"></script>
+  <script src="timer.js"></script>
+  <script src="custom-tracker.js"></script>
+  <script src="clock.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
